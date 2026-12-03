@@ -9877,6 +9877,60 @@ body.modal-open .floating-music-control {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
+.elijo-carousel {
+    width: min(100%, 420px);
+    height: clamp(220px, 55vw, 315px);
+    min-height: 0;
+    margin: 0 auto 16px;
+    display: block;
+    flex: none;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #000000;
+}
+
+#elijoCarousel .carousel-inner {
+    height: 100%;
+    display: block;
+}
+
+#elijoCarousel .carousel-item {
+    height: 100%;
+    min-height: 0;
+    display: none;
+}
+
+#elijoCarousel .carousel-item.active,
+#elijoCarousel .carousel-item-next,
+#elijoCarousel .carousel-item-prev {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#elijoCarousel .carousel-item img {
+    display: block;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    margin: auto;
+    opacity: 1;
+    object-fit: contain;
+    transform: none;
+    animation: none;
+}
+
+#elijoCarousel .carousel-item img:hover {
+    transform: none;
+    transition: none;
+}
+
+#elijoCarousel:hover {
+    transform: none;
+}
+
 .amor-video-wide {
     width: 100%;
     max-height: 400px;
