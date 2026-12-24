@@ -1413,8 +1413,10 @@
                     formedTulips.forEach((tulip) => tulip.remove());
                     formedTulips.length = 0;
                 });
-                if (!isMobileDevice) {
-                    modal.addEventListener('scroll', fallLoveText, { passive: true });
+                modal.addEventListener('scroll', fallLoveText, { passive: true });
+                const modalBody = modal.querySelector('.modal-body');
+                if (modalBody) {
+                    modalBody.addEventListener('scroll', fallLoveText, { passive: true });
                 }
             } else {
                 startRain();
