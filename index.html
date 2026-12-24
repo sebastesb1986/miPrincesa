@@ -154,6 +154,10 @@
             .tulip {
                 filter: none;
             }
+
+            .tulip-love-formation.is-falling {
+                animation-duration: 3s;
+            }
         }
     </style>
 </head>
@@ -1334,10 +1338,19 @@
                 lovePhraseIndex = (lovePhraseIndex + 1) % lovePhrases.length;
                 formation.classList.add('is-falling');
                 formation.style.setProperty('--tulip-text-drift', `${Math.random() * 100 - 50}px`);
-                formedTulips.forEach((tulip) => {
+                const mobileScatterStride = isMobileDevice
+                    ? Math.max(1, Math.ceil(formedTulips.length / 48))
+                    : 1;
+                formedTulips.forEach((tulip, index) => {
                     if (!tulip.isConnected) return;
+                    if (index % mobileScatterStride !== 0) {
+                        tulip.remove();
+                        return;
+                    }
 
-                    const duration = 4 + Math.random() * 2;
+                    const duration = isMobileDevice
+                        ? 2.5 + Math.random() * 0.5
+                        : 4 + Math.random() * 2;
                     tulip.classList.remove('tulip-forming');
                     tulip.style.setProperty('--tulip-duration', `${duration}s`);
                     tulip.style.setProperty('--tulip-drift', `${Math.random() * 180 - 90}px`);
@@ -1363,9 +1376,10 @@
                 startRain();
                 window.setTimeout(() => {
                     if (modal.classList.contains('show')) {
+                        positionLoveText();
                         formLoveText();
                     }
-                }, 6000);
+                }, isMobileDevice ? 3200 : 6000);
             }
 
             function startRain() {
