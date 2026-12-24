@@ -5272,6 +5272,26 @@ document.addEventListener('DOMContentLoaded', function() {
     // Efecto de lluvia de corazones cuando se abre la modal de Amor y Amistad
     const svModalElemInit = document.getElementById('sanValentinModal');
     if (svModalElemInit) {
+        const elijoCarousel = document.getElementById('elijoCarousel');
+        if (elijoCarousel) {
+            const loadElijoSlideImage = function(item) {
+                const image = item && item.querySelector('img[data-src]');
+                if (image && image.dataset.src) {
+                    image.src = image.dataset.src;
+                    image.removeAttribute('data-src');
+                }
+            };
+
+            svModalElemInit.addEventListener('shown.bs.modal', function() {
+                loadElijoSlideImage(elijoCarousel.querySelector('.carousel-item.active'));
+            });
+
+            elijoCarousel.addEventListener('slide.bs.carousel', function(event) {
+                const nextItem = elijoCarousel.querySelectorAll('.carousel-item')[event.to];
+                loadElijoSlideImage(nextItem);
+            });
+        }
+
         svModalElemInit.addEventListener('shown.bs.modal', function() {
             for (let i = 0; i < 12; i++) {
                 setTimeout(() => createCelebrationParticle('💕', 'rain'), i * 180);
