@@ -5753,6 +5753,11 @@ function initPhotographMusicPlayer() {
         actualizarEstadoMusicControl(true);
     });
     videoPrincesa.addEventListener('pause', () => actualizarEstadoMusicControl(false));
+    videoPrincesa.addEventListener('error', () => {
+        console.error('No se pudo reproducir la música de Mi Princesa.', videoPrincesa.error);
+        actualizarEstadoMusicControl(false);
+        if (musicStatus) musicStatus.textContent = 'No se pudo reproducir la música';
+    });
     videoPrincesa.addEventListener('ended', () => {
         videoPrincesa.currentTime = 0;
         actualizarEstadoMusicControl(false);
@@ -5771,9 +5776,11 @@ function initPhotographMusicPlayer() {
 
     // ── Autoplay inteligente y desbloqueo garantizado ───────────────────────
     let desbloqueado = false;
+    let musicaSolicitada = false;
     const EVENTOS_ACTIVACION = ['click', 'touchstart', 'touchend', 'pointerdown', 'keydown'];
 
     function intentarDesbloqueo() {
+        if (!musicaSolicitada) return;
         if (desbloqueado || !videoPrincesa.paused) {
             removerListeners();
             return;
@@ -5801,6 +5808,22 @@ function initPhotographMusicPlayer() {
             EVENTOS_ACTIVACION.forEach(evt => modal.removeEventListener(evt, intentarDesbloqueo, true));
         }
     }
+
+    window.reproducirMusicaPrincesa = function() {
+        musicaSolicitada = true;
+        if (!videoPrincesa.paused) {
+            desbloqueado = true;
+            actualizarEstadoMusicControl(true);
+            removerListeners();
+            return Promise.resolve();
+        }
+
+        return reproducirVideo().then(() => {
+            desbloqueado = true;
+            actualizarEstadoMusicControl(true);
+            removerListeners();
+        });
+    };
 
     // Registrar listeners para capturar el primer toque en pantalla o dentro de la modal
     EVENTOS_ACTIVACION.forEach(evt => {

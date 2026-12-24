@@ -27,11 +27,59 @@
             will-change: transform, opacity;
         }
 
+        .tulip.tulip-forming {
+            top: var(--tulip-top);
+            left: var(--tulip-left);
+            opacity: 0;
+            animation: tulip-form-in 0.55s cubic-bezier(0.2, 0.75, 0.3, 1) var(--tulip-delay) both;
+        }
+
+        .tulip.tulip-scattering {
+            top: var(--tulip-top);
+            left: var(--tulip-left);
+            animation: tulip-scatter var(--tulip-duration) linear forwards;
+        }
+
         .tulip svg {
             display: block;
             width: 100%;
             height: 100%;
             overflow: visible;
+        }
+
+        .tulip-love-formation {
+            position: fixed;
+            z-index: 999999;
+            top: 50%;
+            left: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: min(92vw, 780px);
+            height: clamp(64px, 11vw, 90px);
+            color: rgba(105, 31, 66, 0.82);
+            font: 700 clamp(1.7rem, 8vw, 2.8rem)/1.15 "Playfair Display", Georgia, serif;
+            font-variant-ligatures: none;
+            letter-spacing: 0.045em;
+            text-align: center;
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9), 0 3px 11px rgba(90, 25, 57, 0.68);
+            -webkit-text-stroke: 0.35px rgba(255, 255, 255, 0.6);
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .tulip-love-formation[hidden] {
+            display: none;
+        }
+
+        .tulip-love-formation.is-falling {
+            animation: tulip-text-fall 4.8s ease-in forwards;
+        }
+
+        .tulip-love-space {
+            height: clamp(64px, 11vw, 90px);
+            margin: 0 auto 12px;
         }
 
         .tulip-message {
@@ -68,6 +116,27 @@
             }
         }
 
+        @keyframes tulip-form-in {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+            to { opacity: 0.78; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        @keyframes tulip-scatter {
+            0% { opacity: 0.78; transform: translate(-50%, -50%) rotate(0deg); }
+            100% {
+                opacity: 0;
+                transform: translate3d(calc(-50% + var(--tulip-drift)), calc(-50% + 115vh), 0) rotate(var(--tulip-rotation));
+            }
+        }
+
+        @keyframes tulip-text-fall {
+            0% { opacity: 0.75; transform: translate(-50%, 0); }
+            100% {
+                opacity: 0;
+                transform: translate3d(calc(-50% + var(--tulip-text-drift)), 115vh, 0);
+            }
+        }
+
         @keyframes tulip-message-show {
             0%, 100% { opacity: 0; transform: translate(-50%, 10px); }
             12.5%, 82% { opacity: 1; transform: translate(-50%, 0); }
@@ -75,7 +144,9 @@
 
         @media (prefers-reduced-motion: reduce) {
             .tulip-rain,
-            .tulip-message {
+            .tulip-message,
+            .tulip-love-formation,
+            .tulip-love-space {
                 display: none;
             }
         }
@@ -83,6 +154,7 @@
 </head>
 <body>
     <div class="tulip-rain" id="tulipRain" aria-hidden="true"></div>
+    <div class="tulip-love-formation" id="tulipLoveFormation" aria-hidden="true" hidden>Vida! te quiero!</div>
     <div class="tulip-message" aria-hidden="true">Elizabeth, esta noche es más bonita porque existes 🌷</div>
 
     <!-- Control Flotante de Reproducción (Mi Princesa al Piano) -->
@@ -719,6 +791,19 @@
                     <!-- Título Deslumbrante -->
                     <h2 class="amor-amistad-titulo">Hay personas que dejan huella</h2>
                     <p class="amor-amistad-sub">La tuya quedó en mí; al igual que la mia tiene un rinconcito en ti. 💫</p>
+                    <div class="tulip-love-space" role="img" aria-label="Vida te quiero formada por tulipanes"></div>
+                    <div class="amor-promesa-galeria">
+                        <figure class="amor-card-photo amor-promesa-foto">
+                            <img src="./images/sleep.png" alt="Pareja abrazada mientras duerme" class="amor-promesa-img">
+                            <figcaption class="amor-promesa-caption">Amor real: un sueño especial del que no deseamos despertar. 💫</figcaption>
+                        </figure>
+                        <figure class="amor-card-photo amor-promesa-foto">
+                            <button type="button" class="amor-chocolate-trigger" id="amorChocolateTrigger" aria-haspopup="dialog" aria-controls="amorChocolateLightbox" aria-expanded="false">
+                                <img src="./images/chocolates.jpeg" alt="Chocolates y una nota preparada con cariño" class="amor-promesa-img">
+                                <span class="amor-chocolate-caption">¿Y si tus chocolates esconden algo más?</span>
+                            </button>
+                        </figure>
+                    </div>
                     <div class="amor-amistad-detallito">
                         <span class="amor-amistad-detallito-item"><span aria-hidden="true">🍫</span> Un chocolatito de amor para ti!</span>
                         <span class="amor-amistad-detallito-item"><span aria-hidden="true">🌷</span> Una flor única y exclusivamente para ti!</span>
@@ -850,6 +935,13 @@
         </div>
     </div>
 
+    <div class="amor-chocolate-lightbox" id="amorChocolateLightbox" role="dialog" aria-modal="true" aria-labelledby="amorChocolateLightboxLabel" hidden>
+        <button type="button" class="amor-chocolate-lightbox-close" id="amorChocolateLightboxClose" aria-label="Cerrar imagen ampliada">×</button>
+        <div class="amor-chocolate-lightbox-content">
+            <img src="./images/chocolates.jpeg" alt="Chocolates y una nota preparada con cariño">
+            <p id="amorChocolateLightboxLabel">Continuará... 😉</p>
+        </div>
+    </div>
     <!-- Modal de Cuponera de Amor Virtual -->
     <div class="modal fade" id="cuponeraModal" tabindex="-1" aria-labelledby="cuponeraModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-dialog-centered modal-xl">
@@ -1043,9 +1135,13 @@
     <script>
         (function () {
             const tulipRain = document.getElementById('tulipRain');
+            const modal = document.getElementById('sanValentinModal');
+            const formation = document.getElementById('tulipLoveFormation');
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
             if (!tulipRain || reducedMotion.matches) return;
+
+            let musicRequestedOnFirstFall = false;
 
             const colors = [
                 { name: 'rojo', petal: '#c1121f', accent: '#ffb3bb', edge: '#7a0d19' },
@@ -1065,12 +1161,16 @@
                 (color) => `<path d="M8 36C5 29 8 19 12 12c2 9 6 9 10-4 4 12 8 13 11 4 5 8 6 18 3 24-6 4-22 4-28 0Z" fill="${color.petal}" stroke="${color.edge}" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 16c4 5 5 10 5 19M22 11c2 8 3 15 2 25M32 15c-4 6-5 12-5 21" fill="none" stroke="${color.accent}" stroke-width="2.2" stroke-linecap="round"/>`
             ];
 
-            function releaseTulip() {
+            const formedTulips = [];
+            const lovePhrases = ['Vida te quiero!', 'Vida te pienso!'];
+            let rainStarted = false;
+            let formationCreated = false;
+            let lovePhraseIndex = 0;
+
+            function createTulip(size) {
                 const tulip = document.createElement('span');
-                const duration = 7 + Math.random() * 5;
                 const color = colors[Math.floor(Math.random() * colors.length)];
                 const shapeIndex = Math.floor(Math.random() * flowerShapes.length);
-                const size = 22 + Math.random() * 18;
                 const petals = flowerShapes[shapeIndex](color);
                 const stem = '<path d="M22 37c-1 7 0 14 1 22" fill="none" stroke="#47773a" stroke-width="2.5" stroke-linecap="round"/><path d="M22 51c-7-9-12-9-15-8 3 8 8 11 15 10Zm1 4c4-8 9-11 15-10-2 7-7 11-15 12Z" fill="#5b9145" stroke="#47773a" stroke-width="1" stroke-linejoin="round"/>';
 
@@ -1078,9 +1178,16 @@
                 tulip.dataset.tulipType = ['simple', 'doble-peonia', 'flecos', 'tipo-lirio', 'variegado'][shapeIndex];
                 tulip.dataset.tulipColor = color.name;
                 tulip.innerHTML = `<svg viewBox="0 0 44 64" aria-hidden="true" focusable="false">${stem}${petals}</svg>`;
-                tulip.style.setProperty('--tulip-left', `${Math.random() * 100}%`);
                 tulip.style.setProperty('--tulip-size', `${size}px`);
                 tulip.style.setProperty('--tulip-height', `${size * 1.45}px`);
+                return tulip;
+            }
+
+            function releaseTulip() {
+                const tulip = createTulip(22 + Math.random() * 18);
+                const duration = 7 + Math.random() * 5;
+
+                tulip.style.setProperty('--tulip-left', `${Math.random() * 100}%`);
                 tulip.style.setProperty('--tulip-duration', `${duration}s`);
                 tulip.style.setProperty('--tulip-drift', `${Math.random() * 160 - 80}px`);
                 tulip.style.setProperty('--tulip-rotation', `${Math.random() * 540 - 270}deg`);
@@ -1088,11 +1195,250 @@
                 window.setTimeout(() => tulip.remove(), duration * 1000);
             }
 
-            for (let index = 0; index < 12; index += 1) {
-                window.setTimeout(releaseTulip, index * 450);
+            function positionLoveText() {
+                if (!formation || !modal) return;
+
+                const space = modal.querySelector('.tulip-love-space');
+                if (!space) return;
+
+                const spaceBounds = space.getBoundingClientRect();
+                const height = formation.getBoundingClientRect().height;
+                const desiredTop = spaceBounds.top + (spaceBounds.height - height) / 2;
+                const top = Math.max(12, Math.min(window.innerHeight - height - 12, desiredTop));
+                formation.style.top = `${top}px`;
             }
-            window.setInterval(releaseTulip, 650);
+
+            function formLoveText() {
+                if (formationCreated || !formation) return;
+                formationCreated = true;
+                formedTulips.forEach((tulip) => tulip.remove());
+                formedTulips.length = 0;
+                formation.hidden = false;
+                formation.classList.remove('is-falling');
+                formation.style.removeProperty('--tulip-text-drift');
+
+                const bounds = formation.getBoundingClientRect();
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.floor(bounds.width));
+                canvas.height = Math.max(1, Math.floor(bounds.height));
+
+                const context = canvas.getContext('2d');
+                if (!context) {
+                    console.error('No fue posible preparar la formación de tulipanes.');
+                    formationCreated = false;
+                    return;
+                }
+
+                const text = lovePhrases[lovePhraseIndex];
+                formation.textContent = text;
+                const loveSpace = modal.querySelector('.tulip-love-space');
+                if (loveSpace) loveSpace.setAttribute('aria-label', `${text} formada por tulipanes`);
+                const formationStyle = window.getComputedStyle(formation);
+                const fontSize = parseFloat(formationStyle.fontSize);
+                context.font = `700 ${fontSize}px "Playfair Display", Georgia, serif`;
+                if ('letterSpacing' in context) {
+                    context.letterSpacing = formationStyle.letterSpacing;
+                } else {
+                    formation.style.letterSpacing = '0px';
+                }
+                const measuredWidth = context.measureText(text).width;
+                if (measuredWidth > canvas.width - 24) {
+                    context.font = `700 ${fontSize * (canvas.width - 24) / measuredWidth}px "Playfair Display", Georgia, serif`;
+                }
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.fillStyle = '#fff';
+                context.fillText(text, canvas.width / 2, canvas.height / 2, canvas.width - 24);
+
+                const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+                const stepX = Math.max(3, Math.round(fontSize / 12));
+                const stepY = Math.max(4, Math.round(fontSize / 10));
+                const alphaAt = (x, y) => {
+                    if (x < 0 || x >= canvas.width || y < 0 || y >= canvas.height) return 0;
+                    return pixels[(y * canvas.width + x) * 4 + 3];
+                };
+                const points = [];
+                for (let y = Math.floor(stepY / 2); y < canvas.height; y += stepY) {
+                    for (let x = Math.floor(stepX / 2); x < canvas.width; x += stepX) {
+                        if (alphaAt(x, y) > 80 && (
+                            alphaAt(x - stepX, y) <= 80
+                            || alphaAt(x + stepX, y) <= 80
+                            || alphaAt(x, y - stepY) <= 80
+                            || alphaAt(x, y + stepY) <= 80
+                        )) {
+                            points.push({ x, y });
+                        }
+                    }
+                }
+
+                const left = bounds.left + (bounds.width - canvas.width) / 2;
+                const top = bounds.top + (bounds.height - canvas.height) / 2;
+                const maxDistance = Math.hypot(canvas.width / 2, canvas.height / 2) || 1;
+                const pointStride = Math.max(1, Math.ceil(points.length / 340));
+                const selectedPoints = points.filter((point, index) => index % pointStride === 0);
+                const textWidth = context.measureText(text).width;
+                const pointKeys = new Set(selectedPoints.map((point) => `${point.x}:${point.y}`));
+
+                for (let textIndex = 0; textIndex < text.length; textIndex += 1) {
+                    const mark = text[textIndex];
+                    if (mark !== '!' && mark !== '¡') continue;
+
+                    const markLeft = canvas.width / 2 - textWidth / 2 + context.measureText(text.slice(0, textIndex)).width;
+                    const markRight = markLeft + context.measureText(mark).width;
+                    const scanLeft = Math.max(0, Math.floor(markLeft - stepX));
+                    const scanRight = Math.min(canvas.width, Math.ceil(markRight + stepX));
+
+                    for (let y = 0; y < canvas.height; y += 2) {
+                        for (let x = scanLeft; x <= scanRight; x += 2) {
+                            if (alphaAt(x, y) <= 80) continue;
+
+                            const key = `${x}:${y}`;
+                            if (pointKeys.has(key)) continue;
+                            selectedPoints.push({ x, y });
+                            pointKeys.add(key);
+                        }
+                    }
+                }
+
+                selectedPoints.forEach((point) => {
+
+                    const tulip = createTulip(Math.max(7, Math.min(10, fontSize / 4.5)));
+                    const distance = Math.hypot(point.x - canvas.width / 2, point.y - canvas.height / 2);
+
+                    tulip.classList.add('tulip-forming');
+                    tulip.style.setProperty('--tulip-left', `${left + point.x}px`);
+                    tulip.style.setProperty('--tulip-top', `${top + point.y}px`);
+                    tulip.style.setProperty('--tulip-delay', `${distance / maxDistance * 0.35}s`);
+                    tulipRain.appendChild(tulip);
+                    formedTulips.push(tulip);
+                });
+            }
+
+            function fallLoveText() {
+                if (!formationCreated || !modal || !modal.classList.contains('show')) return;
+                formationCreated = false;
+                lovePhraseIndex = (lovePhraseIndex + 1) % lovePhrases.length;
+                formation.classList.add('is-falling');
+                formation.style.setProperty('--tulip-text-drift', `${Math.random() * 100 - 50}px`);
+                formedTulips.forEach((tulip) => {
+                    if (!tulip.isConnected) return;
+
+                    const duration = 4 + Math.random() * 2;
+                    tulip.classList.remove('tulip-forming');
+                    tulip.style.setProperty('--tulip-duration', `${duration}s`);
+                    tulip.style.setProperty('--tulip-drift', `${Math.random() * 180 - 90}px`);
+                    tulip.style.setProperty('--tulip-rotation', `${Math.random() * 540 - 270}deg`);
+                    tulip.classList.add('tulip-scattering');
+                    window.setTimeout(() => tulip.remove(), duration * 1000);
+                });
+
+                if (!musicRequestedOnFirstFall) {
+                    const playMusic = window.reproducirMusicaPrincesa;
+                    if (typeof playMusic === 'function') {
+                        musicRequestedOnFirstFall = true;
+                        playMusic().catch((error) => {
+                            console.error('No fue posible iniciar la música al caer los tulipanes.', error);
+                        });
+                    } else {
+                        console.error('No se encontró el reproductor de música para iniciar con la caída de los tulipanes.');
+                    }
+                }
+
+                startRain();
+                window.setTimeout(() => {
+                    if (modal.classList.contains('show')) {
+                        formLoveText();
+                    }
+                }, 6000);
+            }
+
+            function startRain() {
+                if (rainStarted) return;
+                rainStarted = true;
+
+                for (let index = 0; index < 12; index += 1) {
+                    window.setTimeout(releaseTulip, index * 350);
+                }
+                window.setInterval(releaseTulip, 650);
+            }
+
+            if (modal) {
+                modal.addEventListener('shown.bs.modal', function () {
+                    if (formation) {
+                        formation.hidden = false;
+
+                        const showLoveText = function () {
+                            if (!modal.classList.contains('show')) return;
+                            window.setTimeout(() => {
+                                if (!modal.classList.contains('show')) return;
+                                positionLoveText();
+                                formLoveText();
+                            }, 120);
+                        };
+
+                        if (document.fonts && document.fonts.ready) {
+                            document.fonts.ready.then(showLoveText);
+                        } else {
+                            window.requestAnimationFrame(showLoveText);
+                        }
+                    } else {
+                        startRain();
+                    }
+                });
+                modal.addEventListener('hidden.bs.modal', function () {
+                    if (!formation) return;
+
+                    formation.hidden = true;
+                    formation.classList.remove('is-falling');
+                    formation.style.removeProperty('--tulip-text-drift');
+                    formationCreated = false;
+                    formedTulips.forEach((tulip) => tulip.remove());
+                    formedTulips.length = 0;
+                });
+                modal.addEventListener('scroll', fallLoveText, { passive: true });
+            } else {
+                startRain();
+            }
         })();
+
+        (function () {
+            const trigger = document.getElementById('amorChocolateTrigger');
+            const lightbox = document.getElementById('amorChocolateLightbox');
+            const closeButton = document.getElementById('amorChocolateLightboxClose');
+
+            if (!trigger || !lightbox || !closeButton) return;
+
+            function closeLightbox() {
+                lightbox.hidden = true;
+                trigger.setAttribute('aria-expanded', 'false');
+                document.removeEventListener('keydown', handleLightboxKeydown);
+                trigger.focus();
+            }
+
+            function handleLightboxKeydown(event) {
+                if (event.key === 'Escape') {
+                    closeLightbox();
+                } else if (event.key === 'Tab') {
+                    event.preventDefault();
+                    closeButton.focus();
+                }
+            }
+
+            trigger.addEventListener('click', function () {
+                lightbox.hidden = false;
+                trigger.setAttribute('aria-expanded', 'true');
+                closeButton.focus();
+                document.addEventListener('keydown', handleLightboxKeydown);
+            });
+
+            closeButton.addEventListener('click', closeLightbox);
+            lightbox.addEventListener('click', function (event) {
+                if (event.target === lightbox) {
+                    closeLightbox();
+                }
+            });
+        })();
+
     </script>
 </body>
 </html>
