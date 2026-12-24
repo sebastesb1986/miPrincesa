@@ -1262,8 +1262,8 @@
                 context.fillText(text, canvas.width / 2, canvas.height / 2, canvas.width - 24);
 
                 const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-                const stepX = Math.max(3, Math.round(fontSize / 12));
-                const stepY = Math.max(4, Math.round(fontSize / 10));
+                const stepX = Math.max(3, Math.round(fontSize / (isMobileDevice ? 10 : 12)));
+                const stepY = Math.max(isMobileDevice ? 5 : 4, Math.round(fontSize / (isMobileDevice ? 8 : 10)));
                 const alphaAt = (x, y) => {
                     if (x < 0 || x >= canvas.width || y < 0 || y >= canvas.height) return 0;
                     return pixels[(y * canvas.width + x) * 4 + 3];
@@ -1285,7 +1285,7 @@
                 const left = bounds.left + (bounds.width - canvas.width) / 2;
                 const top = bounds.top + (bounds.height - canvas.height) / 2;
                 const maxDistance = Math.hypot(canvas.width / 2, canvas.height / 2) || 1;
-                const maxTulips = 340;
+                const maxTulips = isMobileDevice ? 300 : 340;
                 const pointStride = Math.max(1, Math.ceil(points.length / maxTulips));
                 const selectedPoints = points.filter((point, index) => index % pointStride === 0);
                 const textWidth = context.measureText(text).width;
@@ -1379,7 +1379,7 @@
                         positionLoveText();
                         formLoveText();
                     }
-                }, isMobileDevice ? 3200 : 6000);
+                }, isMobileDevice ? 18000 : 6000);
             }
 
             function startRain() {
