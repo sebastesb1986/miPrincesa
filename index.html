@@ -150,7 +150,7 @@
             }
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 768px), (pointer: coarse) {
             .tulip {
                 filter: none;
             }
@@ -1056,7 +1056,7 @@
                         </p>
                     </div>
                     <div class="en-vivo-iframe-container">
-					    <iframe width="560" height="202" src="https://www.bandlab.com/embed/?id=15c343ab-d3de-f011-819b-6045bd3096b1" allowfullscreen class="en-vivo-iframe"></iframe>
+					    <iframe width="560" height="202" src="https://www.bandlab.com/embed/?id=15c343ab-d3de-f011-819b-6045bd3096b1" allowfullscreen loading="lazy" class="en-vivo-iframe"></iframe>
                     </div>
                 </div>
             </div>
@@ -1079,6 +1079,7 @@
 						src="https://www.youtube.com/embed/RLuyHWP_wnM" 
 						title="The Simpsons: Lisa, it's your Birthday" 
 						frameborder="0" 
+						loading="lazy"
 						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
 						allowfullscreen>
 					</iframe>
@@ -1099,7 +1100,7 @@
 						"Admiro profundamente la dedicación y el amor que entregas cada día. Tu fuerza como mujer y tu entrega en tu rol de madre son inspiración pura. Te reconozco hoy con amor, respeto y mucho cariño."
                         Te pienso y te tengo presente Vida!
                     </p>
-                    <iframe width="320" height="240" src="https://www.youtube.com/embed/RICmS7t_lIw?list=RDRICmS7t_lIw" title="Morat - No Se Va" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    <iframe width="320" height="240" src="https://www.youtube.com/embed/RICmS7t_lIw?list=RDRICmS7t_lIw" title="Morat - No Se Va" frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 				</div>
 			</div>
 		</div>
@@ -1143,10 +1144,11 @@
             const modal = document.getElementById('sanValentinModal');
             const formation = document.getElementById('tulipLoveFormation');
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const isMobileDevice = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
 
             if (!tulipRain || reducedMotion.matches) return;
 
-            let musicRequestedOnFirstFall = false;
+            let musicAutoplayHandled = false;
 
             const colors = [
                 { name: 'rojo', petal: '#c1121f', accent: '#ffb3bb', edge: '#7a0d19' },
@@ -1279,7 +1281,7 @@
                 const left = bounds.left + (bounds.width - canvas.width) / 2;
                 const top = bounds.top + (bounds.height - canvas.height) / 2;
                 const maxDistance = Math.hypot(canvas.width / 2, canvas.height / 2) || 1;
-                const maxTulips = window.matchMedia('(max-width: 600px)').matches ? 120 : 340;
+                const maxTulips = isMobileDevice ? 48 : 340;
                 const pointStride = Math.max(1, Math.ceil(points.length / maxTulips));
                 const selectedPoints = points.filter((point, index) => index % pointStride === 0);
                 const textWidth = context.measureText(text).width;
@@ -1344,15 +1346,17 @@
                     window.setTimeout(() => tulip.remove(), duration * 1000);
                 });
 
-                if (!musicRequestedOnFirstFall) {
-                    const playMusic = window.reproducirMusicaPrincesa;
-                    if (typeof playMusic === 'function') {
-                        musicRequestedOnFirstFall = true;
-                        playMusic().catch((error) => {
-                            console.error('No fue posible iniciar la música al caer los tulipanes.', error);
-                        });
-                    } else {
-                        console.error('No se encontró el reproductor de música para iniciar con la caída de los tulipanes.');
+                if (!musicAutoplayHandled) {
+                    musicAutoplayHandled = true;
+                    if (!isMobileDevice) {
+                        const playMusic = window.reproducirMusicaPrincesa;
+                        if (typeof playMusic === 'function') {
+                            playMusic().catch((error) => {
+                                console.error('No fue posible iniciar la música al caer los tulipanes.', error);
+                            });
+                        } else {
+                            console.error('No se encontró el reproductor de música para iniciar con la caída de los tulipanes.');
+                        }
                     }
                 }
 
@@ -1371,7 +1375,7 @@
                 for (let index = 0; index < 12; index += 1) {
                     window.setTimeout(releaseTulip, index * 350);
                 }
-                const rainInterval = window.matchMedia('(max-width: 600px)').matches ? 1200 : 650;
+                const rainInterval = isMobileDevice ? 1800 : 650;
                 window.setInterval(releaseTulip, rainInterval);
             }
 
