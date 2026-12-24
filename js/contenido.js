@@ -359,6 +359,11 @@ function typeWriterWithImage(element, text, imgHTML, speed = 50) {
 function showPrincessBubble() {
     
     try {
+        const firstModal = document.getElementById('sanValentinModal');
+        if (firstModal && firstModal.classList.contains('show')) {
+            return;
+        }
+
         // Remover burbuja existente si hay una
         const existingBubble = document.querySelector('.princess-bubble');
         if (existingBubble) {
@@ -783,6 +788,17 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Aplicar efecto de escritura solo al texto
         typeWriterWithImage(title, originalText, imgHTML, 100);
+    }
+
+    const firstModal = document.getElementById('sanValentinModal');
+    if (firstModal) {
+        firstModal.addEventListener('show.bs.modal', function() {
+            const bubble = document.querySelector('.princess-bubble');
+            if (bubble) bubble.remove();
+        });
+        firstModal.addEventListener('hidden.bs.modal', function() {
+            setTimeout(showPrincessBubble, 500);
+        });
     }
     
     // Mostrar la burbuja de invitación de la princesa automáticamente después de un pequeño delay
