@@ -2969,26 +2969,25 @@ function getDeviceInfo() {
 
 // Función para trackear actividad del usuario
 function trackUserActivity(action, details = {}) {
-    const activity = {
-        action: action,
-        timestamp: new Date().toISOString(),
-        details: details,
-        sessionId: getSessionId()
-    };
-    
-    // Guardar en localStorage para persistencia
-    const activities = JSON.parse(localStorage.getItem('userActivities') || '[]');
-    activities.push(activity);
-    
-    // Mantener solo las últimas 50 actividades
-    if (activities.length > 50) {
-        activities.splice(0, activities.length - 50);
+    try {
+        const activity = {
+            action: action,
+            timestamp: new Date().toISOString(),
+            details: details,
+            sessionId: getSessionId()
+        };
+
+        const activities = JSON.parse(localStorage.getItem('userActivities') || '[]');
+        activities.push(activity);
+
+        if (activities.length > 50) {
+            activities.splice(0, activities.length - 50);
+        }
+
+        localStorage.setItem('userActivities', JSON.stringify(activities));
+    } catch (error) {
+        console.warn('No se pudo guardar la actividad; la reproducción seguirá disponible.', error);
     }
-    
-    localStorage.setItem('userActivities', JSON.stringify(activities));
-    
-    // Sin envío de email para evitar errores 400
-    
 }
 
 // Función para generar ID de sesión
@@ -5727,6 +5726,16 @@ function initPhotographMusicPlayer() {
         return videoPrincesa.play();
     }
 
+    function reproducirVideoDesdeControl() {
+        reproducirVideo()
+            .then(() => actualizarEstadoMusicControl(true))
+            .catch(error => {
+                console.error('No se pudo reproducir la música de Mi Princesa.', error);
+                actualizarEstadoMusicControl(false);
+                if (musicStatus) musicStatus.textContent = 'Toca el video para intentar reproducirlo';
+            });
+    }
+
     // ── Pausar Video (sin reiniciar tiempo) ──────────────────────────────────
     function pausarVideo() {
         videoPrincesa.pause();
@@ -5747,9 +5756,7 @@ function initPhotographMusicPlayer() {
             e.preventDefault();
             e.stopPropagation();
             if (videoPrincesa.paused) {
-                reproducirVideo()
-                    .then(() => actualizarEstadoMusicControl(true))
-                    .catch(() => actualizarEstadoMusicControl(false));
+                reproducirVideoDesdeControl();
             } else {
                 pausarVideo();
             }
@@ -5767,6 +5774,8 @@ function initPhotographMusicPlayer() {
 
     // ── Sincronizar UI con eventos directos del video ───────────────────────
     videoPrincesa.addEventListener('play', () => {
+        if (audioCuento && !audioCuento.paused) audioCuento.pause();
+        if (audioPienso && !audioPienso.paused) audioPienso.pause();
         if (videoPrincesa.volume > 0.5) {
             videoPrincesa.volume = VOLUMEN_INTERMEDIO;
         }
@@ -5781,17 +5790,6 @@ function initPhotographMusicPlayer() {
     videoPrincesa.addEventListener('ended', () => {
         videoPrincesa.currentTime = 0;
         actualizarEstadoMusicControl(false);
-    });
-
-    // Si la persona toca directamente el video para interactuar
-    videoPrincesa.addEventListener('click', function() {
-        if (videoPrincesa.paused) {
-            reproducirVideo()
-                .then(() => actualizarEstadoMusicControl(true))
-                .catch(() => {});
-        } else {
-            pausarVideo();
-        }
     });
 
     // ── Autoplay inteligente y desbloqueo garantizado ───────────────────────

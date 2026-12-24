@@ -268,7 +268,7 @@
                                     🎬 Bienvenida especial
                                 </h6>
                                 <div class="video-container">
-                                    <video id="welcomeVideo" controls preload="none" class="w-100" style="border-radius: 15px; box-shadow: 0 8px 20px rgba(183, 28, 28, 0.2);">
+                                    <video id="welcomeVideo" controls preload="metadata" class="w-100" style="border-radius: 15px; box-shadow: 0 8px 20px rgba(183, 28, 28, 0.2);">
                                         <source src="video/welcome.mp4" type="video/mp4">
                                         Tu navegador no soporta la reproducción de video.
                                     </video>
@@ -297,7 +297,7 @@
                                     💙 Tour de amor
                                 </h6>
                                 <div class="video-container">
-                                    <video controls preload="none" class="w-100" style="border-radius: 15px; box-shadow: 0 8px 20px rgba(183, 28, 28, 0.2);">
+                                    <video controls preload="metadata" class="w-100" style="border-radius: 15px; box-shadow: 0 8px 20px rgba(183, 28, 28, 0.2);">
                                         <source src="video/parte1.mp4" type="video/mp4">
                                         Tu navegador no soporta la reproducción de video.
                                     </video>
@@ -857,7 +857,7 @@
                                 </div>
                             </div>
                             <div class="video-frame-container">
-                                <video id="video-miPrincesa" src="./video/miPrincesaPiano.mp4" playsinline loop preload="none" class="amor-video amor-video-wide" controls></video>
+                                <video id="video-miPrincesa" src="./video/miPrincesaPiano.mp4" playsinline webkit-playsinline loop preload="metadata" class="amor-video amor-video-wide" controls></video>
                             </div>
                             <span class="polaroid-caption polaroid-caption-exclusive">It's always times like these when I think of you 🎹✨</span>
                         </div>
@@ -1281,7 +1281,7 @@
                 const left = bounds.left + (bounds.width - canvas.width) / 2;
                 const top = bounds.top + (bounds.height - canvas.height) / 2;
                 const maxDistance = Math.hypot(canvas.width / 2, canvas.height / 2) || 1;
-                const maxTulips = isMobileDevice ? 48 : 340;
+                const maxTulips = 340;
                 const pointStride = Math.max(1, Math.ceil(points.length / maxTulips));
                 const selectedPoints = points.filter((point, index) => index % pointStride === 0);
                 const textWidth = context.measureText(text).width;
@@ -1401,6 +1401,7 @@
                     } else {
                         startRain();
                     }
+                    if (isMobileDevice) startRain();
                 });
                 modal.addEventListener('hidden.bs.modal', function () {
                     if (!formation) return;
@@ -1412,7 +1413,9 @@
                     formedTulips.forEach((tulip) => tulip.remove());
                     formedTulips.length = 0;
                 });
-                modal.addEventListener('scroll', fallLoveText, { passive: true });
+                if (!isMobileDevice) {
+                    modal.addEventListener('scroll', fallLoveText, { passive: true });
+                }
             } else {
                 startRain();
             }
