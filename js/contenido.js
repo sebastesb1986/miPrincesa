@@ -5792,80 +5792,16 @@ function initPhotographMusicPlayer() {
         actualizarEstadoMusicControl(false);
     });
 
-    // ── Autoplay inteligente y desbloqueo garantizado ───────────────────────
-    let desbloqueado = false;
-    let musicaSolicitada = false;
-    const EVENTOS_ACTIVACION = ['click', 'touchstart', 'touchend', 'pointerdown', 'keydown'];
-
-    function intentarDesbloqueo() {
-        if (!musicaSolicitada) return;
-        if (desbloqueado || !videoPrincesa.paused) {
-            removerListeners();
-            return;
-        }
-
-        reproducirVideo()
-            .then(() => {
-                desbloqueado = true;
-                actualizarEstadoMusicControl(true);
-                removerListeners();
-            })
-            .catch(() => {
-                // Si el navegador retiene la reproducción automática con sonido,
-                // los listeners permanecen activos para sonar al primer toque o scroll
-            });
-    }
-
-    function removerListeners() {
-        EVENTOS_ACTIVACION.forEach(evt => {
-            document.removeEventListener(evt, intentarDesbloqueo, true);
-            window.removeEventListener(evt, intentarDesbloqueo, true);
-        });
-        const modal = document.getElementById('sanValentinModal');
-        if (modal) {
-            EVENTOS_ACTIVACION.forEach(evt => modal.removeEventListener(evt, intentarDesbloqueo, true));
-        }
-    }
-
     window.reproducirMusicaPrincesa = function() {
-        musicaSolicitada = true;
         if (!videoPrincesa.paused) {
-            desbloqueado = true;
             actualizarEstadoMusicControl(true);
-            removerListeners();
             return Promise.resolve();
         }
 
         return reproducirVideo().then(() => {
-            desbloqueado = true;
             actualizarEstadoMusicControl(true);
-            removerListeners();
         });
     };
-
-    // Registrar listeners para capturar el primer toque en pantalla o dentro de la modal
-    EVENTOS_ACTIVACION.forEach(evt => {
-        document.addEventListener(evt, intentarDesbloqueo, true);
-        window.addEventListener(evt, intentarDesbloqueo, true);
-    });
-
-    // Vincular también con la apertura o interacción de la modal de Amor y Amistad
-    const modal = document.getElementById('sanValentinModal');
-    if (modal) {
-        EVENTOS_ACTIVACION.forEach(evt => modal.addEventListener(evt, intentarDesbloqueo, true));
-        modal.addEventListener('shown.bs.modal', intentarDesbloqueo);
-
-        // Detener la música completamente cuando se cierra la modal
-        const detenerTodoAlCerrar = function() {
-            detenerVideo();
-            if (typeof stopAllAudios === 'function') {
-                stopAllAudios();
-            }
-        };
-
-        modal.addEventListener('hide.bs.modal', detenerTodoAlCerrar);
-        modal.addEventListener('hidden.bs.modal', detenerTodoAlCerrar);
-    }
 
     // Botón directo de cerrar la modal
     const btnCerrarModalAmor = document.querySelector('.amor-amistad-close');
@@ -5878,6 +5814,15 @@ function initPhotographMusicPlayer() {
         });
     }
 
-    // Intento 1: reproducir inmediatamente al cargar
-    intentarDesbloqueo();
+    const modalAmor = document.getElementById('sanValentinModal');
+    if (modalAmor) {
+        const detenerAlCerrarModal = function() {
+            detenerVideo();
+            if (typeof stopAllAudios === 'function') {
+                stopAllAudios();
+            }
+        };
+        modalAmor.addEventListener('hide.bs.modal', detenerAlCerrarModal);
+        modalAmor.addEventListener('hidden.bs.modal', detenerAlCerrarModal);
+    }
 }

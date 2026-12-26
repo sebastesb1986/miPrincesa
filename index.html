@@ -802,10 +802,12 @@
                     <p class="amor-amistad-sub">La tuya quedó en mí; al igual que la mia tiene un rinconcito en ti. 💫</p>
                     <div class="tulip-love-space" role="img" aria-label="Vida te quiero formada por tulipanes"></div>
                     <div class="amor-promesa-galeria">
-                        <figure class="amor-card-photo amor-promesa-foto">
-                            <img src="./images/sleep.png" alt="Pareja abrazada mientras duerme" class="amor-promesa-img" loading="lazy" decoding="async">
-                            <figcaption class="amor-promesa-caption">Amor real: un sueño especial del que no deseamos despertar. 💫</figcaption>
-                        </figure>
+                        <div class="amor-card-photo amor-promesa-foto amor-historia-card">
+                            <button type="button" class="amor-historia-cover" id="amorHistoriaCover" aria-label="Reproducir: ¿Te cuento una historia?">
+                                <img src="./images/sleep.png" alt="Portada de nuestra historia" class="amor-historia-cover-img" loading="lazy" decoding="async">
+                            </button>
+                            <div class="amor-promesa-caption" id="amorHistoriaCaption">¿Te cuento una historia? <strong>Pulsame</strong></div>
+                        </div>
                         <figure class="amor-card-photo amor-promesa-foto">
                             <button type="button" class="amor-chocolate-trigger" id="amorChocolateTrigger" aria-haspopup="dialog" aria-controls="amorChocolateLightbox" aria-expanded="false">
                                 <img src="./images/chocolates.jpeg" alt="Chocolates y una nota preparada con cariño" class="amor-promesa-img" loading="lazy" decoding="async">
@@ -949,6 +951,19 @@
         <div class="amor-chocolate-lightbox-content">
             <img src="./images/chocolates.jpeg" alt="Chocolates y una nota preparada con cariño" loading="lazy" decoding="async">
             <p id="amorChocolateLightboxLabel">Continuará... 😉</p>
+        </div>
+    </div>
+
+    <div class="amor-historia-lightbox" id="amorHistoriaLightbox" role="dialog" aria-modal="true" aria-label="Historia especial" hidden>
+        <button type="button" class="amor-historia-lightbox-close" id="amorHistoriaLightboxClose" aria-label="Cerrar video">×</button>
+        <div class="amor-historia-lightbox-content">
+            <div class="amor-historia-film-frame">
+                <video id="amorHistoriaVideo" class="amor-historia-video" poster="./images/sleep.png" playsinline preload="metadata" controls>
+                    <source src="./video/historia1.mp4" type="video/mp4">
+                    Tu navegador no puede reproducir este video.
+                </video>
+            </div>
+            <p class="amor-historia-lightbox-caption" id="amorHistoriaLightboxCaption">Amor real: un sueño especial del que no deseamos despertar. 💫</p>
         </div>
     </div>
     <!-- Modal de Cuponera de Amor Virtual -->
@@ -1152,7 +1167,6 @@
 
             if (!tulipRain || reducedMotion.matches) return;
 
-            let musicAutoplayHandled = false;
 
             const colors = [
                 { name: 'rojo', petal: '#c1121f', accent: '#ffb3bb', edge: '#7a0d19' },
@@ -1359,19 +1373,6 @@
                     window.setTimeout(() => tulip.remove(), duration * 1000);
                 });
 
-                if (!musicAutoplayHandled) {
-                    musicAutoplayHandled = true;
-                    if (!isMobileDevice) {
-                        const playMusic = window.reproducirMusicaPrincesa;
-                        if (typeof playMusic === 'function') {
-                            playMusic().catch((error) => {
-                                console.error('No fue posible iniciar la música al caer los tulipanes.', error);
-                            });
-                        } else {
-                            console.error('No se encontró el reproductor de música para iniciar con la caída de los tulipanes.');
-                        }
-                    }
-                }
 
                 startRain();
                 window.setTimeout(() => {
@@ -1435,6 +1436,71 @@
             } else {
                 startRain();
             }
+        })();
+
+        (function () {
+            const cover = document.getElementById('amorHistoriaCover');
+            const video = document.getElementById('amorHistoriaVideo');
+            const lightbox = document.getElementById('amorHistoriaLightbox');
+            const closeButton = document.getElementById('amorHistoriaLightboxClose');
+            const cardCaption = document.getElementById('amorHistoriaCaption');
+            const lightboxCaption = document.getElementById('amorHistoriaLightboxCaption');
+
+            if (!cover || !video || !lightbox || !closeButton) return;
+
+            function closeLightbox() {
+                video.pause();
+                video.currentTime = 0;
+                lightbox.hidden = true;
+                cover.setAttribute('aria-expanded', 'false');
+                cardCaption.innerHTML = '¿Te cuento una historia? <strong>Pulsame</strong>';
+                document.removeEventListener('keydown', handleLightboxKeydown);
+                cover.focus();
+            }
+
+            function handleLightboxKeydown(event) {
+                if (event.key === 'Escape') {
+                    closeLightbox();
+                } else if (event.key === 'Tab') {
+                    event.preventDefault();
+                    closeButton.focus();
+                }
+            }
+
+            cover.setAttribute('aria-expanded', 'false');
+            cover.setAttribute('aria-haspopup', 'dialog');
+            cover.setAttribute('aria-controls', 'amorHistoriaLightbox');
+
+            cover.addEventListener('click', function () {
+                const princesaVideo = document.getElementById('video-miPrincesa');
+                if (princesaVideo && !princesaVideo.paused) {
+                    princesaVideo.pause();
+                }
+                lightbox.hidden = false;
+                cover.setAttribute('aria-expanded', 'true');
+                cardCaption.innerHTML = 'Amor real: un sueño especial del que no deseamos despertar. 💫';
+                closeButton.focus();
+                document.addEventListener('keydown', handleLightboxKeydown);
+                video.play().catch(function () {
+                    // The native controls remain available if autoplay is blocked.
+                });
+            });
+
+            video.addEventListener('playing', function () {
+                cardCaption.innerHTML = 'Amor real: un sueño especial del que no deseamos despertar. 💫';
+                lightboxCaption.textContent = 'Amor real: un sueño especial del que no deseamos despertar. 💫';
+            });
+
+            video.addEventListener('ended', function () {
+                cardCaption.innerHTML = '¿Te cuento una historia? <strong>Pulsame</strong>';
+            });
+
+            closeButton.addEventListener('click', closeLightbox);
+            lightbox.addEventListener('click', function (event) {
+                if (event.target === lightbox) {
+                    closeLightbox();
+                }
+            });
         })();
 
         (function () {
