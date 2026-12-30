@@ -803,8 +803,8 @@
                     <div class="tulip-love-space" role="img" aria-label="Vida te quiero formada por tulipanes"></div>
                     <div class="amor-tiza-video-row">
                         <div class="amor-tulipanes-video-card">
-                            <p class="amor-tulipanes-prompt">🌷 Una sorpresa bajo la luna, Reproduceme 🌙</p>
-                            <video class="amor-tulipanes-video" controls playsinline preload="metadata" aria-label="Tulipanes bajo la luna">
+                            <button type="button" class="amor-tulipanes-prompt" id="amorTulipanesPlayButton" aria-label="Reproducir Tulipanes bajo la luna; ampliar en móviles">🌷 Una sorpresa bajo la luna, ¡reprodúceme! 🌙</button>
+                            <video class="amor-tulipanes-video" id="amorTulipanesVideo" controls playsinline preload="metadata" aria-label="Tulipanes bajo la luna">
                                 <source src="./video/Tulipanes_bajo_la_luna.mp4" type="video/mp4">
                                 Tu navegador no soporta la reproducción de video.
                             </video>
@@ -1548,6 +1548,101 @@
                 if (event.target === lightbox) {
                     closeLightbox();
                 }
+            });
+        })();
+
+        (function () {
+            const video = document.getElementById('amorTulipanesVideo');
+            const playButton = document.getElementById('amorTulipanesPlayButton');
+
+            if (!video || !playButton) return;
+
+            const mobileDevice = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+            let fullscreenRequested = false;
+            let fullscreenUnavailable = false;
+
+            function requestMobileFullscreen() {
+                if (!mobileDevice || fullscreenRequested || fullscreenUnavailable || document.fullscreenElement === video) return;
+
+                if (typeof video.webkitEnterFullscreen === 'function') {
+                    fullscreenRequested = true;
+                    try {
+                        video.webkitEnterFullscreen();
+                    } catch (error) {
+                        fullscreenRequested = false;
+                        throw error;
+                    }
+                    return;
+                }
+
+                if (typeof video.requestFullscreen === 'function') {
+                    fullscreenRequested = true;
+                    return video.requestFullscreen().catch(function (error) {
+                        fullscreenRequested = false;
+                        throw error;
+                    });
+                }
+
+                fullscreenUnavailable = true;
+                throw new Error('Este navegador no permite reproducir el video a pantalla completa.');
+            }
+
+            function showFullscreenError(error) {
+                playButton.hidden = false;
+                playButton.textContent = 'No se pudo ampliar; puedes verlo aquí.';
+                console.warn('No fue posible abrir Tulipanes bajo la luna a pantalla completa.', error);
+            }
+
+            function tryRequestMobileFullscreen() {
+                try {
+                    const fullscreenRequest = requestMobileFullscreen();
+                    if (fullscreenRequest) {
+                        fullscreenRequest.catch(showFullscreenError);
+                    }
+                } catch (error) {
+                    showFullscreenError(error);
+                }
+            }
+
+            playButton.addEventListener('click', function () {
+                tryRequestMobileFullscreen();
+                video.play().catch(function (error) {
+                    playButton.hidden = false;
+                    playButton.textContent = 'No se pudo reproducir el video. Inténtalo otra vez.';
+                    console.error('No fue posible reproducir Tulipanes bajo la luna.', error);
+                });
+            });
+
+            function handleMobilePlayIntent() {
+                if (video.paused) {
+                    tryRequestMobileFullscreen();
+                }
+            }
+
+            video.addEventListener('pointerdown', handleMobilePlayIntent);
+            video.addEventListener('touchstart', handleMobilePlayIntent, { passive: true });
+            video.addEventListener('play', tryRequestMobileFullscreen);
+            video.addEventListener('playing', function () {
+                playButton.hidden = true;
+            });
+
+            document.addEventListener('fullscreenchange', function () {
+                if (document.fullscreenElement !== video) {
+                    fullscreenRequested = false;
+                }
+            });
+
+            video.addEventListener('webkitendfullscreen', function () {
+                fullscreenRequested = false;
+            });
+
+            video.addEventListener('pause', function () {
+                playButton.hidden = false;
+            });
+
+            video.addEventListener('ended', function () {
+                playButton.hidden = false;
+                playButton.textContent = '🌷 Reprodúceme otra vez 🌙';
             });
         })();
 

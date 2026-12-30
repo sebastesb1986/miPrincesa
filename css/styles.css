@@ -5550,6 +5550,9 @@ h1 img {
     top: 8px;
     right: 8px;
     left: 8px;
+    display: block;
+    box-sizing: border-box;
+    width: calc(100% - 16px);
     margin: 0;
     padding: 8px 12px;
     border: 1px solid rgba(212, 175, 55, 0.65);
@@ -5560,7 +5563,20 @@ h1 img {
     font-family: 'Playfair Display', serif;
     font-size: 0.95rem;
     font-weight: 700;
-    pointer-events: none;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+}
+
+.amor-tulipanes-prompt:hover,
+.amor-tulipanes-prompt:focus-visible {
+    background: #fff1c9;
+    outline: 2px solid #900C3F;
+    outline-offset: 2px;
+}
+
+.amor-tulipanes-prompt[hidden] {
+    display: none;
 }
 
 .amor-tulipanes-video {
@@ -5575,6 +5591,19 @@ h1 img {
     background: #000;
     object-fit: contain;
     box-shadow: 0 10px 28px rgba(144, 12, 63, 0.2), 0 0 16px rgba(255, 215, 120, 0.35);
+}
+
+.amor-tulipanes-video:fullscreen,
+.amor-tulipanes-video:-webkit-full-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100vw;
+    height: 100vh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .amor-tiza-love {
