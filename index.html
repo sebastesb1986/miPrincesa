@@ -804,7 +804,7 @@
                     <div class="amor-tiza-video-row">
                         <div class="amor-tulipanes-video-card">
                             <button type="button" class="amor-tulipanes-prompt" id="amorTulipanesPlayButton" aria-label="Reproducir Tulipanes bajo la luna; ampliar en móviles">🌷 Una sorpresa bajo la luna, ¡reprodúceme! 🌙</button>
-                            <video class="amor-tulipanes-video" id="amorTulipanesVideo" controls playsinline preload="metadata" aria-label="Tulipanes bajo la luna">
+                            <video class="amor-tulipanes-video" id="amorTulipanesVideo" controls preload="metadata" aria-label="Tulipanes bajo la luna">
                                 <source src="./video/Tulipanes_bajo_la_luna.mp4" type="video/mp4">
                                 Tu navegador no soporta la reproducción de video.
                             </video>
@@ -1562,7 +1562,7 @@
             let fullscreenUnavailable = false;
 
             function requestMobileFullscreen() {
-                if (!mobileDevice || fullscreenRequested || fullscreenUnavailable || document.fullscreenElement === video) return;
+                if (!mobileDevice || fullscreenRequested || fullscreenUnavailable || document.fullscreenElement === video || video.webkitDisplayingFullscreen) return;
 
                 if (typeof video.webkitEnterFullscreen === 'function') {
                     fullscreenRequested = true;
@@ -1613,14 +1613,6 @@
                 });
             });
 
-            function handleMobilePlayIntent() {
-                if (video.paused) {
-                    tryRequestMobileFullscreen();
-                }
-            }
-
-            video.addEventListener('pointerdown', handleMobilePlayIntent);
-            video.addEventListener('touchstart', handleMobilePlayIntent, { passive: true });
             video.addEventListener('play', tryRequestMobileFullscreen);
             video.addEventListener('playing', function () {
                 playButton.hidden = true;
